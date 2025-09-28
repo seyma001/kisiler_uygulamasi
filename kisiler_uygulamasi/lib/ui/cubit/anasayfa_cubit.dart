@@ -1,0 +1,78 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:kisiler_uygulamasi/data/entity/kisiler.dart';
+import 'package:kisiler_uygulamasi/data/repo/kisilerdao_repository.dart';
+
+class AnasayfaCubit extends Cubit<List<Kisiler>>{
+   AnasayfaCubit():super(<Kisiler>[]);
+
+   var krepo = KisilerDaoRepository();
+
+  Future<void> kisileriYukle() async {
+   var liste = await krepo.kisileriYukle();
+   emit(liste);
+  }
+
+
+   Future<void> ara(String aramaKelimesi) async {
+     var liste = await krepo.ara(aramaKelimesi);
+     emit(liste);
+   }
+
+   Future<void> sil(int kisi_id) async {
+    await krepo.sil(kisi_id);
+    await kisileriYukle();
+   }
+}
+
+
+/*  12.gun
+
+class AnasayfaCubit extends Cubit<List<Kisiler>>{
+   AnasayfaCubit():super(<Kisiler>[]);
+
+   var krepo = KisilerDaoRepository();
+
+   var collectionKisiler = FirebaseFirestore.instance.collection("Kisiler");
+
+  Future<void> kisileriYukle() async {
+   collectionKisiler.snapshots().listen((event) {
+   var kisilerListesi = <Kisiler>[];
+
+   var documents = event.docs;
+   for(var document in documents){
+     var key = document.id;
+     var data = document.data();
+     var kisi = Kisiler.fromJson(data,key);
+     kisilerListesi.add(kisi);
+
+   }
+
+   emit(kisilerListesi);
+   });
+  }
+
+   Future<void> ara(String aramaKelimesi) async {
+     collectionKisiler.snapshots().listen((event) {
+   var kisilerListesi = <Kisiler>[];
+
+   var documents = event.docs;
+   for(var document in documents){
+     var key = document.id;
+     var data = document.data();
+     var kisi = Kisiler.fromJson(data,key);
+
+     if(kisi.kisi_ad.toLowerCase().contains(aramaKelimesi.toLowerCase())){
+      kisilerListesi.add(kisi);
+     }
+   }
+
+       emit(kisilerListesi);
+     });
+   }
+
+   Future<void> sil(String kisi_id) async {
+    await krepo.sil(kisi_id);
+   }
+}
+
+ */
